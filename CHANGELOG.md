@@ -14,15 +14,18 @@ outputs were not changed afterwards. Changes to the analysis code:
 - The Ollama client raises an error when requested token log-probabilities are missing or do not match the output
   text (no stored record was affected); `xreview run` accepts `--out`.
 - The pilot with fixed examples only (`results/pilot_fixed_examples_dev.jsonl`) was produced before retrieval of
-  similar examples was added; its outputs are kept for the comparison reported in the paper.
-- The majority vote used in the paper is taken over the parsable outputs among the greedy and four sampled records
-  (ties: the earliest output); this is now stated in `analysis.majority`.
-- Code review before release: the rules-then-field ranking uses ranks instead of a large constant; analysis refuses
-  duplicate model/request pairs and missing token log-probabilities instead of silently using fallbacks; the runner
-  remembers records written in the same run and ignores a last line cut off by an interruption; models are taken
-  from the output file; figure files have descriptive names. Published numbers are unchanged.
-- `metrics.py` lost an unused helper after the freeze. The repository has no history from before the freeze, so
-  `protocol_freeze.sha256` documents the hashes at that time but the frozen files themselves are not included.
+  similar examples was added; the two pilot files hold the same 40 development requests before and after that
+  change.
+- The vote in the October summary is a plurality vote over the well-formed records among the greedy reply and the
+  four samples, ties going to the earliest record (`analysis.majority`).
+- Before the release of version 1.0.0: the rules-then-field ranking uses ranks instead of a large constant; the
+  analysis refuses duplicate model and request pairs and missing token log-probabilities; the runner remembers
+  records written in the same run and ignores a last line cut off by an interruption; models are taken from the
+  output file. The published numbers are unchanged.
+- An unused helper was removed from `metrics.py`. Six of the source files listed in `protocol_freeze.sha256`
+  (`cli.py`, `detectors.py`, `experiment.py`, `llm.py`, `metrics.py`, `validate.py`) differ from the hashes recorded
+  there. The repository has no history from before the freeze, so their frozen
+  versions are not included; the released code reproduces `results/summary.json` from the stored outputs.
 
 ## 2026-11-24: exploratory reanalysis of the stored outputs
 
@@ -45,3 +48,12 @@ outputs were not changed afterwards. Changes to the analysis code:
   `scripts/replication_smoke.py` checks the pipeline on training utterances.
 - `results/replication/gate.jsonl` and `gate.meta.jsonl`: the log-probability gate of Granite 4.1 3B.
 - `THIRD_PARTY_NOTICES.md` covers the SNIPS requests.
+
+## 2026-11-26: results of the replication
+
+- The protocol, the manifest, the code and the gate files were committed as `a1520e1` before the development calls,
+  and the development replies with the thresholds as `a7d8d27` before the test and format calls.
+- `results/replication/test.jsonl`, `format.jsonl`, their header files and `analysis.json` were added in `c4159ce`:
+  12,000 test and 1,200 format calls, each with one stored reply from the first attempt. The primary contrast
+  replicated in four of four cells.
+- Version 1.1.0.
