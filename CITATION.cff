@@ -8,6 +8,6 @@ authors:
     affiliation: "National Aerospace University \"Kharkiv Aviation Institute\""
 version: 1.1.0
 doi: 10.5281/zenodo.23112378
-date-released: 2026-11-26
+date-released: 2026-12-18
 license: MIT
 repository-code: "https://github.com/kholdrex/llm-extraction-review"

@@ -3,7 +3,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23112378.svg)](https://doi.org/10.5281/zenodo.23112378)
 
 Code, prompts and model replies for the paper *Detecting errors in intent-and-slot extraction by small local language
-models with single-pass token scores* (O. Kholodniak).
+models with single-pass token scores* (O. Kholodniak, O. Prokhorov; preprint
+[arXiv:2612.23581](https://arxiv.org/abs/2612.23581)).
 
 Small local language models turn requests to a voice assistant into JSON records with an intent and typed slots.
 Each record gets an error score that needs no reference annotation of the request, and the records with the highest
