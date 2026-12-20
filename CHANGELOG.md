@@ -57,3 +57,22 @@ outputs were not changed afterwards. Changes to the analysis code:
   12,000 test and 1,200 format calls, each with one stored reply from the first attempt. The primary contrast
   replicated in four of four cells.
 - Version 1.1.0.
+
+## 2026-12-19: sampling check
+
+- `SAMPLING_CHECK_PROTOCOL.md` and `sampling_check.py`: ten samples at temperature 1.0, with and without truncation
+  of the sampling distribution, for the 500 MASSIVE test requests of the replication and both primary models, and
+  six more samples at temperature 0.7 for 250 of them. The hashes of the protocol, the code and the stored replication
+  files it reads were recorded in `results/sampling_check/freeze.sha256` before the first call; the protocol, the code
+  and the hash file were committed after the run (`6095e6b`).
+- `results/sampling_check/samples.jsonl` (23,000 replies, all accepted at the first attempt), its header file and
+  `analysis.json` were added in `9f6de20`. Verdict under the protocol: partly holds (L-field ahead in three of four
+  primary cells, one unresolved).
+
+## 2026-12-20: controls in the replication cells
+
+- `REPLICATION_ADDENDUM.md` defines an exploratory comparison of the field score with the scores that need no token
+  probabilities, their out-of-fold combination and the rules-first ranking in the four replication cells. It was
+  written before the analysis was computed and committed separately (`54e09c0`).
+- `replication_controls.py` writes `results/replication/controls.json` from the stored test replies (`8cf21fd`).
+- Version 1.2.0.
