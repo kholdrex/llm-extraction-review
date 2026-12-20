@@ -8,14 +8,19 @@ models with single-pass token scores* (O. Kholodniak, O. Prokhorov; preprint
 
 Small local language models turn requests to a voice assistant into JSON records with an intent and typed slots.
 Each record gets an error score that needs no reference annotation of the request, and the records with the highest
-scores are sent to manual review. The repository holds three stages of the work:
+scores are sent to manual review. The repository holds five stages of the work:
 
 - the October study (version 1.0.0): three models on 1,000 English MASSIVE test requests, analysed by the plan in
   `PROTOCOL.md`;
 - an exploratory reanalysis of the stored October replies (`ADDENDUM.md`), which uses the replies, the MASSIVE
   annotations and the training examples and makes no model call;
 - a replication (`REPLICATION_PROTOCOL.md`) on the 700 SNIPS test requests and 500 further MASSIVE test requests
-  with Qwen2.5-7B and Granite 4.1 3B, and a check of the prompt format that adds Qwen2.5-3B and Gemma 3 4B.
+  with Qwen2.5-7B and Granite 4.1 3B, and a check of the prompt format that adds Qwen2.5-3B and Gemma 3 4B;
+- an exploratory comparison with the scores that need no token probabilities in the replication cells
+  (`REPLICATION_ADDENDUM.md`, from the stored replies);
+- a check of the sampling setting (`SAMPLING_CHECK_PROTOCOL.md`) on the 500 MASSIVE requests of the replication: ten
+  samples per model and request at temperature 1.0 under each of two truncation settings, and six more at 0.7 for
+  250 of the requests.
 
 Three kinds of score are compared:
 
@@ -52,7 +57,8 @@ accepted records when 10–30% of the records go to review.
 ```
 src/xreview/              October pipeline (data, validation, prompts, Ollama client, runner, scores, statistics,
                           analysis), reanalysis (tokens.py, controls.py, reanalysis.py) and replication (snips.py,
-                          replication.py, replication_analysis.py)
+                          replication.py, replication_analysis.py, replication_controls.py) and the sampling check
+                          (sampling_check.py)
 scripts/                  draw_scheme.py draws the original pipeline diagram; replication_smoke.py is the check of the replication runner
                           on training requests that was run before the protocol was fixed (it needs the models)
 data/                     system_prompt.txt, sample.json, replication_manifest.json
@@ -61,7 +67,9 @@ results/                  raw_test.jsonl: October replies, one greedy reply with
                           reanalysis; pilot_*_dev.jsonl: 40 development requests, Qwen2.5-3B, with fixed and with
                           retrieved examples
 results/replication/      gate, development, test and format replies, one row per call, each file with its header
-                          file; thresholds.json; analysis.json
+                          file; thresholds.json; analysis.json; controls.json (REPLICATION_ADDENDUM.md)
+results/sampling_check/   samples.jsonl: 23,000 sampled replies of the sampling check, with its header file;
+                          freeze.sha256: hashes recorded before the first call; analysis.json
 figures/                  PNG versions of the four plots and diagrams corresponding to the paper's figures
                           (pipeline, samples, token_sets, errors_caught) and two further October plots
                           (risk_coverage, field_probability)
@@ -69,20 +77,21 @@ tests/                    unit and integration tests
 PROTOCOL.md               October analysis plan; protocol_freeze.sha256 holds the hashes recorded with it
 ADDENDUM.md               exploratory analyses defined after the October results were known (2026-11-24)
 REPLICATION_PROTOCOL.md   plan of the replication, fixed before its development, test and format calls
+REPLICATION_ADDENDUM.md   exploratory controls in the replication cells, written before they were computed (2026-12-20)
+SAMPLING_CHECK_PROTOCOL.md  plan of the sampling check, recorded by hashes before its calls (2026-12-19)
 CHANGELOG.md              changes after the October plan was fixed
 ```
 
 ## Reproducing the analyses
 
-The October analyses, exploratory reanalysis and prespecified replication analyses run from the stored replies
-without a model server. The additional exploratory replication comparisons reported in the paper are not
-included in results/replication/analysis.json. Use a Git checkout on macOS or Linux with
+The October analyses, exploratory reanalysis, replication analyses, controls analysis and sampling-check analysis
+run from the stored replies without a model server. Use a Git checkout on macOS or Linux with
 Python 3.10+ (checked with 3.11) and [uv](https://docs.astral.sh/uv/): the replication analysis reads the committed development replies
 and thresholds through Git, and the replication runner uses file locks that Windows does not provide. The first run
 downloads the MASSIVE archive and the nine SNIPS files.
 
 ```bash
-git clone --branch v1.1.0 https://github.com/kholdrex/llm-extraction-review.git
+git clone --branch v1.2.0 https://github.com/kholdrex/llm-extraction-review.git
 cd llm-extraction-review
 uv sync --locked --extra dev
 uv run xreview analyze             # results/summary.json and figures/ from the October replies, about 12 min
@@ -92,6 +101,10 @@ uv run python -m xreview.replication_analysis gate
 out=$(mktemp) &&
 uv run python -m xreview.replication_analysis analyze --out "$out" &&
 cmp "$out" results/replication/analysis.json &&
+uv run python -m xreview.replication_controls --out "$out" &&
+cmp "$out" results/replication/controls.json &&
+uv run python -m xreview.sampling_check analyze &&   # rewrites results/sampling_check/analysis.json
+git diff --exit-code results/sampling_check/analysis.json &&
 uv run pytest
 ```
 
